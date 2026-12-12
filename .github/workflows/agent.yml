@@ -29,5 +29,7 @@ jobs:
           AGENT_PORT: "8001"
           PORT: "8080"
           CLASSIFIER_URL: https://nmpa-precheck.pages.dev/api/classify
+          MS_INGEST_KEY: ${{ secrets.MS_INGEST_KEY }}
+          MS_PROJECT_SLUG: nmpa-precheck-26574d
           BRIEF_BASE: https://nmpa-precheck.pages.dev/
         run: python agent.py
