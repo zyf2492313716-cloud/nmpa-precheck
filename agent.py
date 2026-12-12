@@ -14,6 +14,7 @@ import base64
 import json
 import logging
 import os
+import re
 import threading
 import time
 import urllib.request
@@ -163,6 +164,8 @@ def create_agent() -> Agent:
             for item in msg.content
             if getattr(item, "type", "") == "text" and getattr(item, "text", "").strip()
         )
+        # ASI:One prefixes the message with the agent mention; it is not part of the device line.
+        text = re.sub(r"^\s*(@[\w.-]+\s*)+", "", text).strip()
         if not text:
             return
 
