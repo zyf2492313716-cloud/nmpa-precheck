@@ -1,0 +1,33 @@
+name: agent
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nmpa-precheck-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Run agent
+        env:
+          AGENT_SEED: ${{ secrets.AGENT_SEED }}
+          AGENT_NAME: NMPA Precheck
+          AGENT_MAILBOX: "true"
+          AGENT_PORT: "8001"
+          PORT: "8080"
+          CLASSIFIER_URL: https://nmpa-precheck.pages.dev/api/classify
+          BRIEF_BASE: https://nmpa-precheck.pages.dev/
+        run: python agent.py
