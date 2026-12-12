@@ -1,0 +1,211 @@
+"""
+NMPA Precheck — a hireable Agentverse specialist.
+
+One job: turn a one-line device description into a likely NMPA class, the
+catalogue entry behind the call, and the first three dossier items a reviewer
+will open. The classification is a deterministic catalogue lookup; the agent
+never asks a language model to invent a class.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import logging
+import os
+import threading
+import time
+import urllib.request
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from uuid import uuid4
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass
+
+from uagents import Agent, Context, Protocol
+from uagents_core.contrib.protocols.chat import (
+    ChatAcknowledgement,
+    ChatMessage,
+    EndSessionContent,
+    StartSessionContent,
+    TextContent,
+    chat_protocol_spec,
+)
+
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
+LOGGER = logging.getLogger("nmpa.precheck")
+
+CLASSIFIER_URL = os.getenv("CLASSIFIER_URL", "https://pocket-ra.pages.dev/api/classify").strip()
+BRIEF_BASE = os.getenv("BRIEF_BASE", "https://nmpa-precheck.pages.dev/").strip()
+SLA_SECONDS = float(os.getenv("AGENT_SLA_SECONDS", "15"))
+TIMEOUT_SECONDS = float(os.getenv("TOOL_TIMEOUT_SECONDS", "9"))
+
+_PLACEHOLDER = {"", "replace-me", "change-me"}
+
+
+def classify_text(text: str) -> dict:
+    body = json.dumps({"text": text}).encode("utf-8")
+    req = urllib.request.Request(
+        CLASSIFIER_URL,
+        data=body,
+        headers={"Content-Type": "application/json", "User-Agent": "NMPA-Precheck-Agent/1.0"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def brief_link(text: str) -> str:
+    token = base64.urlsafe_b64encode(text.encode("utf-8")).decode("ascii").rstrip("=")
+    return f"{BRIEF_BASE}#q={token}"
+
+
+def format_reply(result: dict, text: str, latency_ms: int) -> str:
+    if not result.get("ok"):
+        return (
+            "### NMPA Precheck\n\n"
+            "I need a little more than that. Send one line: what the product is, "
+            "what it touches, and what it claims to do.\n\n"
+            "`status: needs_more | tool: catalogue-lookup`"
+        )
+
+    category = result.get("category") or {}
+    cat_line = f"{category.get('code', '—')} {category.get('name', '')}".strip()
+    gaps = result.get("gaps", [])[:3]
+    lines = [
+        "### NMPA Precheck",
+        "",
+        f"**{result['bandLabel']}** · confidence {result.get('confidence', 'low')}",
+        "",
+        f"Closest catalogue entry: {cat_line}" if cat_line else "No close catalogue entry.",
+        f"Why: {result.get('reason', '')}",
+        "",
+        "**Dossier items a reviewer opens first**",
+    ]
+    for i, gap in enumerate(gaps, 1):
+        lines.append(f"{i}. {gap}")
+    lines.extend(
+        [
+            "",
+            f"Shareable brief: {brief_link(text)}",
+            "",
+            f"`status: completed | tool: catalogue-lookup | latency: {latency_ms} ms`",
+            "",
+            "This is a first pass, not a regulatory opinion. Confirm before filing.",
+        ]
+    )
+    return "\n".join(lines)
+
+
+async def run_task(text: str) -> dict:
+    started = time.perf_counter()
+    result = await asyncio.to_thread(classify_text, text)
+    elapsed = int((time.perf_counter() - started) * 1000)
+    return {"text": format_reply(result, text, elapsed), "latency_ms": elapsed}
+
+
+def start_health_server() -> None:
+    port = int(os.getenv("PORT", "8080"))
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            body = b'{"ok":true,"agent":"nmpa-precheck"}'
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_args):
+            return
+
+    def serve():
+        HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+    threading.Thread(target=serve, daemon=True).start()
+    LOGGER.info("health server on :%s", port)
+
+
+def create_agent() -> Agent:
+    seed = os.getenv("AGENT_SEED", "").strip()
+    if seed in _PLACEHOLDER:
+        seed = "nmpa-precheck-dev-seed-not-for-production"
+
+    agent = Agent(
+        name=os.getenv("AGENT_NAME", "NMPA Precheck"),
+        seed=seed,
+        port=int(os.getenv("AGENT_PORT", "8001")),
+        mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
+        publish_agent_details=True,
+    )
+    chat = Protocol(spec=chat_protocol_spec)
+
+    @chat.on_message(ChatMessage)
+    async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
+        await ctx.send(
+            sender,
+            ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id),
+        )
+        for item in msg.content:
+            if isinstance(item, StartSessionContent):
+                ctx.logger.info("session start %s", msg.msg_id)
+            elif isinstance(item, EndSessionContent):
+                ctx.logger.info("session end %s", msg.msg_id)
+
+        text = "\n".join(
+            item.text.strip()
+            for item in msg.content
+            if getattr(item, "type", "") == "text" and getattr(item, "text", "").strip()
+        )
+        if not text:
+            return
+
+        try:
+            answer = await asyncio.wait_for(run_task(text), timeout=SLA_SECONDS)
+            reply = answer["text"]
+        except asyncio.TimeoutError:
+            reply = (
+                "### NMPA Precheck\n\nThe catalogue lookup took longer than my reply window. "
+                "Send the same line again and I will retry.\n\n`status: fallback_timeout`"
+            )
+        except Exception as exc:  # noqa: BLE001
+            LOGGER.exception("lookup failed")
+            reply = (
+                "### NMPA Precheck\n\nThe lookup failed just now "
+                f"({type(exc).__name__}). Try once more with a concrete description.\n\n"
+                "`status: fallback_error`"
+            )
+
+        await ctx.send(
+            sender,
+            ChatMessage(
+                timestamp=datetime.now(timezone.utc),
+                msg_id=uuid4(),
+                content=[TextContent(type="text", text=reply)],
+            ),
+        )
+
+    @chat.on_message(ChatAcknowledgement)
+    async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
+        return
+
+    agent.include(chat, publish_manifest=True)
+    return agent
+
+
+def main() -> None:
+    start_health_server()
+    agent = create_agent()
+    print(f"Agentverse address: {agent.address}")
+    print(f"Profile: https://agentverse.ai/agents/details/{agent.address}/profile")
+    agent.run()
+
+
+if __name__ == "__main__":
+    main()

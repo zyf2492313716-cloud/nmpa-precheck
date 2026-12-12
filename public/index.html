@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NMPA Precheck — a first-pass brief before you file</title>
+<meta name="description" content="One line about a medical device in, a first-pass NMPA class and the three dossier items a reviewer opens first, out. A shareable brief from an Agentverse agent.">
+<meta property="og:title" content="NMPA Precheck">
+<meta property="og:description" content="A first-pass NMPA class and the three dossier items a reviewer opens first. Shareable as a brief.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --paper:#f4efe4; --ink:#16120d; --muted:#6b6154; --line:#d8cfbd;
+    --rust:#a8451c; --green:#1d5c46; --card:#fbf8f1; --wash:#efe6d4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  header{padding:20px 0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+  .mark{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+  .badge{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap}
+  .hero{padding:72px 0 48px;max-width:760px}
+  h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:clamp(38px,5.2vw,62px);line-height:1.03;letter-spacing:-.035em;margin:0 0 18px}
+  .lede{font-size:19px;color:#3c352c;max-width:52ch;margin:0 0 26px}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .cta{background:var(--ink);color:var(--paper);text-decoration:none;padding:13px 18px;border-radius:10px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+  .ghost{border:1px solid var(--ink);border-radius:10px;padding:12px 16px;text-decoration:none;font-size:14px;font-weight:600;background:transparent;color:var(--ink);cursor:pointer}
+  .hint{font-size:13px;color:var(--muted);margin-top:14px}
+  section{padding:48px 0;border-top:1px solid var(--line)}
+  h2{font-family:"Iowan Old Style",Georgia,serif;font-size:30px;letter-spacing:-.02em;margin:0 0 10px;font-weight:600}
+  .sub{color:var(--muted);margin:0 0 24px;max-width:62ch}
+  .try{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .field{width:100%;min-height:104px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:15px;resize:vertical}
+  .field:focus{outline:2px solid var(--rust);outline-offset:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .chip{font-size:12.5px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 10px;cursor:pointer;color:#4a4237}
+  .chip:hover{border-color:var(--ink)}
+  .btn{background:var(--rust);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:180px}
+  .panel .tag{display:inline-block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;background:var(--green);color:#fff;padding:4px 8px;border-radius:5px;margin-bottom:12px}
+  .panel .cls{font-family:"Iowan Old Style",Georgia,serif;font-size:32px;margin:0 0 4px}
+  .panel .cat{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .panel p{font-size:14px;margin:0 0 10px}
+  .panel ol{margin:0;padding-left:20px;font-size:14px}
+  .panel li{margin-bottom:6px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .step{border-top:2px solid var(--ink);padding-top:14px}
+  .step b{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .step p{margin:0;font-size:15px}
+  .limits{display:grid;grid-template-columns:1.1fr .9fr;gap:34px}
+  .limits ul{margin:0;padding-left:20px}
+  .limits li{margin-bottom:8px;font-size:15px}
+  .note{background:var(--wash);border-left:3px solid var(--rust);padding:14px 16px;font-size:14px}
+  footer{padding:30px 0 44px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+  /* brief */
+  #brief{display:none;padding:40px 0 20px}
+  #brief.on{display:block}
+  .paper{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:clamp(24px,4vw,52px);box-shadow:0 24px 60px -46px rgba(22,18,13,.55)}
+  .kicker{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:28px}
+  .quote{font-family:"Iowan Old Style",Georgia,serif;font-size:22px;line-height:1.4;margin:0 0 6px;letter-spacing:-.01em}
+  .quote:before{content:"“"} .quote:after{content:"”"}
+  .from{font-size:12.5px;color:var(--muted);margin:0 0 30px}
+  .verdict{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 8px}
+  .verdict .big{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(40px,6vw,58px);line-height:1;letter-spacing:-.03em;margin:0}
+  .verdict .band{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--green);padding:5px 9px;border-radius:5px}
+  .verdict .conf{font-size:12.5px;color:var(--muted)}
+  .entry{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;background:var(--wash);border-radius:6px;padding:10px 12px;display:inline-block;margin:4px 0 22px}
+  .brief-body{display:grid;grid-template-columns:1.25fr .75fr;gap:34px;border-top:1px solid var(--line);padding-top:24px;margin-top:10px}
+  .brief-body h3{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:700}
+  .brief-body p{font-size:15px;margin:0 0 22px}
+  .brief-body ol{margin:0;padding-left:20px}
+  .brief-body li{font-size:15px;margin-bottom:10px}
+  .share{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:34px;padding-top:18px;align-items:center}
+  .share .tiny{font-size:12px;color:var(--muted);margin-left:auto}
+  .disclaimer{font-size:12.5px;color:var(--muted);margin-top:18px;max-width:70ch}
+  @media (max-width:880px){.try,.limits,.brief-body,.steps{grid-template-columns:1fr}.hero{padding-top:48px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><span class="mark">NP</span> NMPA Precheck</div>
+  <span class="badge">Merry Shipmas 2026 · Fetch.ai</span>
+</div></header>
+
+<main class="wrap">
+  <div id="marketing">
+    <div class="hero">
+      <h1>Before you file, find out what you are filing.</h1>
+      <p class="lede">One line about a device in. A likely NMPA class, the catalogue entry behind it, and the three dossier items a reviewer opens first, out. Shareable as a one-page brief.</p>
+      <div class="cta-row">
+        <a class="cta" id="asi-link" href="https://asi1.ai/ai/agent1qds8wxgz2plalu5nymqddt7rpv68drglr2st4l5y82f75pwszyuly92suew">Chat with @nmpa-precheck <span aria-hidden="true">→</span></a>
+        <a class="ghost" href="#try">Run a check here</a>
+      </div>
+      <p class="hint">Agentverse agent, chat protocol, mailbox. Typical tool reply under two seconds.</p>
+    </div>
+  </div>
+
+  <div id="brief" aria-live="polite">
+    <div class="paper">
+      <div class="kicker"><span>First-pass brief</span><span id="brief-date"></span></div>
+      <p class="quote" id="brief-q"></p>
+      <p class="from">As described by the founder. Not edited.</p>
+      <div class="verdict">
+        <p class="big" id="brief-class">—</p>
+        <span class="band" id="brief-band">working</span>
+        <span class="conf" id="brief-conf"></span>
+      </div>
+      <div class="entry" id="brief-entry">reading the catalogue…</div>
+      <div class="brief-body">
+        <div>
+          <h3>Why this call</h3>
+          <p id="brief-why"></p>
+          <h3>Three things a reviewer opens first</h3>
+          <ol id="brief-gaps"></ol>
+        </div>
+        <div>
+          <h3>How to use it</h3>
+          <p>Send it to the person writing the registration file. If the intended use changes, run it again; the call can move a band.</p>
+          <h3>What it is not</h3>
+          <p>A regulatory opinion. It is a structured first pass over the public catalogue, with the entry named so a human can check it.</p>
+        </div>
+      </div>
+      <div class="share">
+        <button class="btn" id="copy-brief" style="margin:0">Copy the brief</button>
+        <a class="ghost" id="brief-asi" href="https://asi1.ai/ai/agent1qds8wxgz2plalu5nymqddt7rpv68drglr2st4l5y82f75pwszyuly92suew">Ask a follow-up</a>
+        <span class="tiny" id="copy-status"></span>
+      </div>
+      <p class="disclaimer">Generated by the NMPA Precheck agent. Class and dossier list are a first pass over the NMPA classification catalogue snapshot; confirm against the current catalogue and the accepting authority before filing.</p>
+    </div>
+  </div>
+
+  <section id="try">
+    <h2>Run the same check here</h2>
+    <p class="sub">This is the same engine the agent calls. Nothing is stored; the page sends one string and renders what comes back.</p>
+    <div class="try">
+      <div>
+        <textarea id="q" class="field" placeholder="e.g. 一次性使用无菌注射针，用于皮下注射药液">可穿戴心电贴片，连续记录心律，AI 提示房颤</textarea>
+        <div class="chips">
+          <button class="chip">家用血糖仪，采指尖血</button>
+          <button class="chip">幽门螺杆菌抗原检测试剂盒</button>
+          <button class="chip">人工髋关节假体，长期植入</button>
+          <button class="chip">颈椎按摩仪，无医疗宣称</button>
+        </div>
+        <button class="btn" id="go">Get the first pass</button>
+      </div>
+      <div class="panel" id="out">
+        <span class="tag">Ready</span>
+        <p class="cls">—</p>
+        <p class="cat">The call appears here, in the same shape the agent replies with.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the call is made</h2>
+    <p class="sub">No language model picks the class. The catalogue does, and the answer names the entry it used.</p>
+    <div class="steps">
+      <div class="step"><b>1 · Read the line</b><p>Product, contact route, claim. Chinese or English, one sentence is enough.</p></div>
+      <div class="step"><b>2 · Match the catalogue</b><p>Bigram match against 3,022 device and IVD entries, plus explicit rules for reagents, implants, active treatment and wellness claims.</p></div>
+      <div class="step"><b>3 · Name the gap</b><p>Class, entry, the reason, and the three documents a reviewer asks for first.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="limits">
+      <div>
+        <h2>What it refuses to do</h2>
+        <ul>
+          <li>It will not call itself a legal or regulatory opinion.</li>
+          <li>It will not draft the dossier or sign off a clinical evaluation.</li>
+          <li>It will not guess when the line is too thin; it asks for the intended use.</li>
+          <li>It will not replace a licensed RA reviewer before a filing.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <b>Why an agent, not a form.</b> The question arrives in a founder's chat at 11pm, before a supplier call. The agent answers where the question is, in one message, and leaves a link that can be forwarded to the RA lead.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Built by Yufeng Zhou for Merry Shipmas 2026. Catalogue snapshot from the NMPA classification catalogue.</span>
+    <span>Fetch.ai · Agentverse · ASI:One</span>
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AGENT_URL = "https://asi1.ai/ai/agent1qds8wxgz2plalu5nymqddt7rpv68drglr2st4l5y82f75pwszyuly92suew";
+let lastBrief = null;
+
+function b64urlDecode(s){
+  s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function classify(text){
+  const r = await fetch('/api/classify', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({text})});
+  return r.json();
+}
+
+function renderBrief(text, d){
+  lastBrief = {text, d};
+  const band = (d.bandLabel || '').split(' · ')[0] || '—';
+  $('brief-q').textContent = text;
+  $('brief-class').textContent = band;
+  $('brief-band').textContent = (d.bandLabel || '').replace(band + ' · ', '') || 'first pass';
+  $('brief-conf').textContent = 'confidence ' + (d.confidence || 'low');
+  $('brief-entry').textContent = d.category ? (d.category.code + ' · ' + d.category.name) : 'No close catalogue entry';
+  $('brief-why').textContent = d.reason || '';
+  $('brief-gaps').innerHTML = (d.gaps || []).slice(0,3).map(g => '<li>' + esc(g) + '</li>').join('');
+  $('brief-date').textContent = new Date().toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+  $('brief-asi').href = AGENT_URL;
+  $('marketing').style.display = 'none';
+  $('brief').classList.add('on');
+  document.title = band + ' · NMPA Precheck brief';
+}
+
+async function openFromHash(){
+  const m = location.hash.match(/^#q=(.+)$/);
+  if(!m) return;
+  try{
+    const text = b64urlDecode(m[1]);
+    const d = await classify(text);
+    if(d.ok) renderBrief(text, d);
+    else { $('brief-q').textContent = text; $('brief-why').textContent = d.error || 'The line was too thin to call.'; $('brief').classList.add('on'); $('marketing').style.display='none'; }
+  }catch(e){
+    $('brief-q').textContent = 'Could not read this link.';
+    $('brief').classList.add('on'); $('marketing').style.display='none';
+  }
+}
+
+$('copy-brief').addEventListener('click', async () => {
+  if(!lastBrief) return;
+  const {text, d} = lastBrief;
+  const body = [
+    'NMPA Precheck · first-pass brief',
+    '',
+    'Device: ' + text,
+    '',
+    d.bandLabel + ' · confidence ' + d.confidence,
+    d.category ? 'Catalogue entry: ' + d.category.code + ' · ' + d.category.name : 'No close catalogue entry',
+    'Why: ' + d.reason,
+    '',
+    'A reviewer opens first:',
+    ...(d.gaps || []).slice(0,3).map((g,i) => (i+1) + '. ' + g),
+    '',
+    'Shareable: ' + location.href,
+    'Ask a follow-up: ' + AGENT_URL,
+    '',
+    'First pass, not a regulatory opinion.'
+  ].join('\n');
+  try{
+    await navigator.clipboard.writeText(body);
+    $('copy-status').textContent = 'Copied.';
+    setTimeout(() => $('copy-status').textContent = '', 1800);
+  }catch(e){ $('copy-status').textContent = 'Copy failed; select the text.'; }
+});
+
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { $('q').value = b.textContent; }));
+$('go').addEventListener('click', async () => {
+  const text = $('q').value.trim();
+  if(!text) return;
+  $('go').disabled = true; $('go').textContent = 'Reading…';
+  $('out').innerHTML = '<span class="tag">Working</span><p class="cls">…</p>';
+  try{
+    const d = await classify(text);
+    if(!d.ok){
+      $('out').innerHTML = '<span class="tag">Need more</span><p class="cls">—</p><p>' + esc(d.error || 'Try a longer description.') + '</p>';
+      return;
+    }
+    const gaps = (d.gaps || []).slice(0,3).map(g => '<li>' + esc(g) + '</li>').join('');
+    $('out').innerHTML = '<span class="tag">' + esc(d.bandLabel) + '</span>' +
+      '<p class="cls">' + esc((d.bandLabel || '').split(' · ')[0]) + '</p>' +
+      '<p class="cat">' + esc(d.category ? (d.category.code + ' · ' + d.category.name) : 'No close catalogue entry') + ' · confidence ' + esc(d.confidence) + '</p>' +
+      '<p>' + esc(d.reason) + '</p><ol>' + gaps + '</ol>' +
+      '<p style="margin-top:14px"><a href="#q=' + btoa(unescape(encodeURIComponent(text))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') + '">Open as a shareable brief →</a></p>';
+  }catch(e){
+    $('out').innerHTML = '<span class="tag">Error</span><p>Could not reach the engine. Try again.</p>';
+  }finally{ $('go').disabled = false; $('go').textContent = 'Get the first pass'; }
+});
+openFromHash();
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>
