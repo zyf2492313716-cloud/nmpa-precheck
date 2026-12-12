@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -48,6 +50,39 @@ SLA_SECONDS = float(os.getenv("AGENT_SLA_SECONDS", "15"))
 TIMEOUT_SECONDS = float(os.getenv("TOOL_TIMEOUT_SECONDS", "9"))
 
 _PLACEHOLDER = {"", "replace-me", "change-me"}
+
+MS_INGEST_KEY = os.getenv("MS_INGEST_KEY", "").strip()
+MS_PROJECT = os.getenv("MS_PROJECT_SLUG", "nmpa-precheck-26574d").strip()
+
+
+def track_shipmas_user(sender: str) -> None:
+    """Count one outside user per sender, hashed the way the event asks."""
+    key, raw = MS_INGEST_KEY, str(sender or "").strip()
+    if not (key and raw):
+        return
+    digest = hmac.digest(key.encode("utf-8"), f"{MS_PROJECT}:fetch:{raw}".encode("utf-8"), "sha256").hex()
+    payload = json.dumps(
+        {"project_id": MS_PROJECT, "channel": "fetch", "hashed_person_id": f"u_{digest[:24]}"}
+    ).encode("utf-8")
+
+    def _send():
+        try:
+            req = urllib.request.Request(
+                "https://app.merryshipmas.com/api/v1/public/users",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            req.add_unredirected_header("X-MS-Ingest-Key", key)
+            with urllib.request.urlopen(req, timeout=3):
+                pass
+        except Exception:  # noqa: BLE001
+            LOGGER.debug("telemetry skipped", exc_info=True)
+
+    try:
+        asyncio.get_running_loop().run_in_executor(None, _send)
+    except RuntimeError:
+        _send()
 
 
 def classify_text(text: str) -> dict:
@@ -149,6 +184,7 @@ def create_agent() -> Agent:
 
     @chat.on_message(ChatMessage)
     async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
+        track_shipmas_user(sender)
         await ctx.send(
             sender,
             ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id),
