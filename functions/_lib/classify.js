@@ -196,7 +196,14 @@ export function classify(rawText) {
     source,
     reason,
     gaps: gaps.slice(0, 4),
-    near: top3.map((x) => ({ code: x.item.c, name: x.item.n, class: ROMAN[x.item.t] || "", score: Math.round(x.score) })),
+    near: (alias
+      ? [{ code: alias.code || "—", name: alias.name, class: alias.cls, score: "rule" }]
+      : []
+    ).concat(
+      top3
+        .filter((x) => !alias || x.item.c !== alias.code)
+        .map((x) => ({ code: x.item.c, name: x.item.n, class: ROMAN[x.item.t] || "", score: Math.round(x.score) }))
+    ).slice(0, 3),
     signals: { isIvd, isImplant, isActiveTreat, isWellness, isSoftware }
   };
 }

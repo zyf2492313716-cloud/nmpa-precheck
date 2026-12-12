@@ -251,6 +251,10 @@ def create_agent() -> Agent:
 
 
 def main() -> None:
+    try:
+        asyncio.get_event_loop()
+    except RuntimeError:
+        asyncio.set_event_loop(asyncio.new_event_loop())
     start_health_server()
     agent = create_agent()
     print(f"Agentverse address: {agent.address}")
