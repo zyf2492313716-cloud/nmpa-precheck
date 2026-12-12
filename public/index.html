@@ -76,6 +76,11 @@
   .brief-body p{font-size:15px;margin:0 0 22px}
   .brief-body ol{margin:0;padding-left:20px}
   .brief-body li{font-size:15px;margin-bottom:10px}
+  .log div{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px}
+  .log b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.02em;color:var(--muted);font-weight:600;padding-top:2px}
+  .trace-line{font-size:12.5px;color:#4b4538;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5;margin-bottom:8px}
+  .near-list{margin:0 0 20px;padding-left:18px}
+  .near-list li{font-size:12.5px;color:#4b4538;margin-bottom:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .share{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:34px;padding-top:18px;align-items:center}
   .share .tiny{font-size:12px;color:var(--muted);margin-left:auto}
   .disclaimer{font-size:12.5px;color:var(--muted);margin-top:18px;max-width:70ch}
@@ -116,6 +121,9 @@
         <div>
           <h3>Why this call</h3>
           <p id="brief-why"></p>
+          <h3>How this was decided</h3>
+          <p class="trace-line" id="brief-trace"></p>
+          <ol class="near-list" id="brief-near"></ol>
           <h3>Three things a reviewer opens first</h3>
           <ol id="brief-gaps"></ol>
         </div>
@@ -184,6 +192,18 @@
     </div>
   </section>
 
+  <section>
+    <h2>Build log</h2>
+    <p class="sub">What changed, in order. The event scores the distance from the first commit, not the polish at the end.</p>
+    <div class="log">
+      <div><b>12 Dec</b><span>Catalogue snapshot parsed: 1,170 device entries and 1,852 IVD entries, kept as a local file.</span></div>
+      <div><b>12 Dec</b><span>Deterministic classifier and the one-page brief drafted; no model in the classification path.</span></div>
+      <div><b>13 Dec 01:00</b><span>Agent live on Agentverse. First ASI:One round trip returned Class II in 204 ms.</span></div>
+      <div><b>13 Dec</b><span>Reply and brief now print the rule that fired, the winning catalogue score and the runner-up.</span></div>
+      <div><b>13 Dec</b><span>Mailbox kept online by a four-hour GitHub Actions relay instead of a paid host.</span></div>
+    </div>
+  </section>
+
   <footer>
     <span>Built by Yufeng Zhou for Merry Shipmas 2026. Catalogue snapshot from the NMPA classification catalogue.</span>
     <span>Fetch.ai · Agentverse · ASI:One</span>
@@ -218,6 +238,10 @@ function renderBrief(text, d){
   $('brief-conf').textContent = 'confidence ' + (d.confidence || 'low');
   $('brief-entry').textContent = d.category ? (d.category.code + ' · ' + d.category.name) : 'No close catalogue entry';
   $('brief-why').textContent = d.reason || '';
+  const src = {family:'product-family rule', 'ivd-rule':'IVD rule', 'implant-rule':'implant rule', 'active-rule':'active-treatment rule', 'wellness-rule':'wellness rule', 'catalogue-unanimous':'catalogue match, top three agree', 'catalogue':'catalogue match', 'catalogue-override':'catalogue override on high-risk wording', default:'default band'}[d.source] || d.source || 'rule';
+  const sig = Object.entries(d.signals || {}).filter(([,v]) => v).map(([k]) => k).join(', ');
+  $('brief-trace').textContent = 'Fired: ' + src + (sig ? ' · signals: ' + sig : '') + ' · no model in the loop';
+  $('brief-near').innerHTML = (d.near || []).map(x => '<li>' + esc(x.code || '—') + ' ' + esc(x.name) + ' · Class ' + esc(x.class || '?') + ' · score ' + x.score + '</li>').join('');
   $('brief-gaps').innerHTML = (d.gaps || []).slice(0,3).map(g => '<li>' + esc(g) + '</li>').join('');
   $('brief-date').textContent = new Date().toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
   $('brief-asi').href = AGENT_URL;

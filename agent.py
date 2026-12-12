@@ -102,6 +102,17 @@ def brief_link(text: str) -> str:
     return f"{BRIEF_BASE}#q={token}"
 
 
+def trace_line(result: dict) -> str:
+    near = result.get("near") or []
+    source = result.get("source") or "rule"
+    if not near:
+        return f"`trace: {source} | no catalogue candidate above threshold`"
+    first = near[0]
+    second = near[1] if len(near) > 1 else None
+    tail = f" | runner-up {second['code']} score {second['score']}" if second else ""
+    return f"`trace: {source} | {first['code']} score {first['score']}{tail} | no model in the loop`"
+
+
 def format_reply(result: dict, text: str, latency_ms: int) -> str:
     if not result.get("ok"):
         return (
@@ -121,6 +132,7 @@ def format_reply(result: dict, text: str, latency_ms: int) -> str:
         "",
         f"Closest catalogue entry: {cat_line}" if cat_line else "No close catalogue entry.",
         f"Why: {result.get('reason', '')}",
+        trace_line(result),
         "",
         "**Dossier items a reviewer opens first**",
     ]
